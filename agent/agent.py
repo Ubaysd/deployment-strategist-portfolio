@@ -7,7 +7,8 @@ from openai import OpenAI
 load_dotenv()
 client = OpenAI(base_url="https://api.groq.com/openai/v1", api_key=os.getenv("GROQ_API_KEY"))
 
-INSTRUCTIONS = "Tu es l'assistant sinistres habitation d'un assureur français. Réponds en 3 phrases maximum. Pour tout délai de déclaration, utilise l'outil calculer_delai."
+texte = open("evals/prompt.txt", encoding="utf-8").read()
+INSTRUCTIONS = texte.split("Message de l'assuré")[0] + "Pour tout délai de déclaration, utilise l'outil calculer_delai."
 
 messages = [
     {"role": "system", "content": INSTRUCTIONS},
@@ -34,7 +35,7 @@ while True:
 
     r = client.chat.completions.create(model="openai/gpt-oss-120b", messages=messages, tools=OUTILS)
 
-    if r.choices[0].message.tool_calls:
+    while r.choices[0].message.tool_calls:
         appel = r.choices[0].message.tool_calls[0]
         arguments = json.loads(appel.function.arguments)
         resultat = delai(arguments["type_sinistre"])
