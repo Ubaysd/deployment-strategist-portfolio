@@ -1,0 +1,20 @@
+description: "Agent sinistres avec outil calculer_delai"
+
+prompts:
+  - "{{question}}"
+
+providers:
+  - id: file://agent_provider.py
+    label: agent
+
+defaultTest:
+  options:
+    provider:
+      id: file://groq_provider.py
+      config:
+        model: qwen/qwen3.8-27b
+        maxRetries: 0
+
+tests:
+  - file://tests.yaml
+  - file://tests-juge.yaml
